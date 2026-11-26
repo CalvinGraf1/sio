@@ -19,7 +19,6 @@ public final class LF implements ColoringAlgorithm {
         int n = graph.vertexCount();
 
         // Calculer le degré de chaque sommet
-        // et construire les clés utilisées pour le tri.
         int[] degrees = new int[n];
         int[] keys = new int[n];
         int[] count = new int[n];
@@ -28,23 +27,19 @@ public final class LF implements ColoringAlgorithm {
             degrees[v] = graph.degree(v);
 
             // Inverser la clé pour obtenir les degrés décroissants
-            // avec le tri par comptage croissant.
             keys[v] = (n - 1) - degrees[v];
 
-            // Compter le nombre de sommets pour chaque clé.
             count[keys[v]]++;
         }
 
-        // Transformer Count en tableau de fréquences cumulées.
         for (int k = 1; k < n; k++) {
             count[k] += count[k - 1];
         }
 
-        // Construire le tableau des sommets triés.
+        // Tableau des sommets triés.
         int[] order = new int[n];
 
-        // Parcourir les sommets en ordre inverse pour garantir
-        // la stabilité du tri par comptage.
+        // Parcourir les sommets en sens inverse
         for (int v = n - 1; v >= 0; v--) {
             int key = keys[v];
 
@@ -52,21 +47,20 @@ public final class LF implements ColoringAlgorithm {
             order[count[key]] = v;
         }
 
-        // -1 signifie que le sommet n'est pas encore coloré.
+        // -1 signifie que le sommet n'est pas encore colorié
         int[] colors = new int[n];
         Arrays.fill(colors, -1);
 
-        // Pour chaque couleur, mémoriser le compteur du sommet
-        // pour lequel cette couleur est indisponible.
+        // Pour chaque couleur, mémoriser le compteur du sommet pour lequel cette couleur est indisponible
         int[] indispo = new int[n];
 
-        // Identifiant du sommet courant, initialisé à 1.
+        // Identifiant du sommet courant
         int c = 1;
 
-        // Colorer les sommets dans l'ordre LF.
+        // Colorier les sommets
         for (int u : order) {
 
-            // Marquer les couleurs utilisées par les voisins déjà colorés.
+            // Marquer les couleurs utilisées par les voisins déjà coloriés
             for (int i = 0; i < degrees[u]; i++) {
                 int v = graph.neighbor(u, i);
 
@@ -75,28 +69,20 @@ public final class LF implements ColoringAlgorithm {
                 }
             }
 
-            // Rechercher la première couleur disponible.
+            // Rechercher la première couleur dispo
             int k = 0;
             while (k < n && indispo[k] == c) {
                 k++;
             }
 
-            // Un sommet ne peut avoir plus de n - 1 voisins :
-            // une couleur parmi les n couleurs possibles est disponible.
-            if (k == n) {
-                throw new IllegalStateException(
-                        "Aucune couleur disponible pour le sommet " + u
-                );
-            }
+            // Un sommet ne peut avoir plus de n - 1 voisins
+            if (k == n) throw new IllegalStateException("Aucune couleur disponible pour le sommet " + u);
 
-            // Attribuer la couleur au sommet courant.
             colors[u] = k;
-
-            // Passer à l'identifiant suivant.
             c++;
         }
 
-        // Retourner la coloration calculée.
+        // Retourner la coloration
         return new Coloring(colors);
     }
 
